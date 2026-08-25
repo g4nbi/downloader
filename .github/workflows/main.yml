@@ -55,7 +55,9 @@ jobs:
 
           gh release create "$TAG" \
             "$FILE#$ASSET_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
             --title "IPA ${{ github.run_number }}" \
             --generate-notes
 
-          echo "Done."
+          echo "Release created successfully."
+          echo "IPA uploaded successfully."
