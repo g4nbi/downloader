@@ -1,4 +1,4 @@
-name: Download IPA & Release
+name: Download IPA
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 jobs:
-  download-ipa:
+  download:
     runs-on: ubuntu-latest
 
     steps:
@@ -19,34 +19,43 @@ jobs:
 
           mkdir -p output
 
-          FILE_NAME="[decrypt.download] com.supercell.soil-1.70.97.ipa"
+          echo "Downloading IPA..."
 
-          echo "Downloading: $FILE_NAME"
-
-          curl \
-            --location \
+          curl -L \
             --fail \
             --retry 5 \
-            --retry-delay 3 \
-            --output "output/$FILE_NAME" \
+            --retry-delay 5 \
+            -o "output/app.ipa" \
             "$DOWNLOAD_URL"
 
-          echo "Downloaded:"
-          ls -lh "output/$FILE_NAME"
+          echo "Downloaded file:"
+          ls -lh output/app.ipa
 
           echo "Checking IPA..."
 
-          if ! unzip -t "output/$FILE_NAME" >/dev/null 2>&1; then
-            echo "ERROR: File bukan IPA/ZIP yang valid."
+          if ! unzip -t "output/app.ipa" >/dev/null 2>&1; then
+            echo "ERROR: File yang didownload bukan IPA yang valid."
             exit 1
           fi
 
-          echo "IPA valid."
+          echo "IPA is valid."
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: "ipa-${{ github.run_number }}"
-          name: "IPA ${{ github.run_number }}"
-          files: "output/[decrypt.download] com.supercell.soil-1.70.97.ipa"
-          generate_release_notes: true
+      - name: Rename IPA
+        run: |
+          mv "output/app.ipa" \
+             "output/[decrypt.download] com.supercell.soil-1.70.97.ipa"
+
+      - name: Create Release and Upload IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ipa-${{ github.run_number }}"
+          FILE="output/[decrypt.download] com.supercell.soil-1.70.97.ipa"
+
+          gh release create "$TAG" \
+            "$FILE" \
+            --title "IPA ${{ github.run_number }}" \
+            --generate-notes
+
+          echo "Release created successfully."
+          echo "IPA uploaded successfully."
