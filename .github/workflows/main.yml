@@ -1,4 +1,4 @@
-name: Download & Release
+name: Download IPA & Release
 
 on:
   workflow_dispatch:
@@ -7,24 +7,46 @@ permissions:
   contents: write
 
 jobs:
-  download:
+  download-ipa:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download file
+      - name: Download IPA
         env:
           DOWNLOAD_URL: "https://archive.org/download/decrypt-download-com.supercell.soil/%5Bdecrypt.download%5D%20com.supercell.soil-1.70.97.ipa"
         run: |
+          set -e
+
           mkdir -p output
 
-          curl -L --fail --retry 3 \
-            "$DOWNLOAD_URL" \
-            -o output/downloaded-file
+          FILE_NAME="[decrypt.download] com.supercell.soil-1.70.97.ipa"
 
-      - name: Create Release
+          echo "Downloading: $FILE_NAME"
+
+          curl \
+            --location \
+            --fail \
+            --retry 5 \
+            --retry-delay 3 \
+            --output "output/$FILE_NAME" \
+            "$DOWNLOAD_URL"
+
+          echo "Downloaded:"
+          ls -lh "output/$FILE_NAME"
+
+          echo "Checking IPA..."
+
+          if ! unzip -t "output/$FILE_NAME" >/dev/null 2>&1; then
+            echo "ERROR: File bukan IPA/ZIP yang valid."
+            exit 1
+          fi
+
+          echo "IPA valid."
+
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: "download-${{ github.run_number }}"
-          name: "Download ${{ github.run_number }}"
-          files: output/downloaded-file
+          tag_name: "ipa-${{ github.run_number }}"
+          name: "IPA ${{ github.run_number }}"
+          files: "output/[decrypt.download] com.supercell.soil-1.70.97.ipa"
           generate_release_notes: true
