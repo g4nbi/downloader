@@ -25,7 +25,7 @@ jobs:
             --fail \
             --retry 5 \
             --retry-delay 5 \
-            -o "output/app.ipa" \
+            -o output/app.ipa \
             "$DOWNLOAD_URL"
 
           echo "Downloaded file:"
@@ -33,29 +33,29 @@ jobs:
 
           echo "Checking IPA..."
 
-          if ! unzip -t "output/app.ipa" >/dev/null 2>&1; then
-            echo "ERROR: File yang didownload bukan IPA yang valid."
+          if ! unzip -t output/app.ipa >/dev/null 2>&1; then
+            echo "ERROR: Downloaded file is not a valid IPA."
             exit 1
           fi
 
           echo "IPA is valid."
 
-      - name: Rename IPA
-        run: |
-          mv "output/app.ipa" \
-             "output/[decrypt.download] com.supercell.soil-1.70.97.ipa"
-
       - name: Create Release and Upload IPA
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -e
+
           TAG="ipa-${{ github.run_number }}"
-          FILE="output/[decrypt.download] com.supercell.soil-1.70.97.ipa"
+          FILE="output/app.ipa"
+          ASSET_NAME="[decrypt.download] com.supercell.soil-1.70.97.ipa"
+
+          echo "Creating release: $TAG"
+          echo "Uploading: $ASSET_NAME"
 
           gh release create "$TAG" \
-            "$FILE" \
+            "$FILE#$ASSET_NAME" \
             --title "IPA ${{ github.run_number }}" \
             --generate-notes
 
-          echo "Release created successfully."
-          echo "IPA uploaded successfully."
+          echo "Done."
