@@ -1,0 +1,30 @@
+name: Download & Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download file
+        env:
+          DOWNLOAD_URL: "https://archive.org/download/decrypt-download-com.supercell.soil/%5Bdecrypt.download%5D%20com.supercell.soil-1.70.97.ipa"
+        run: |
+          mkdir -p output
+
+          curl -L --fail --retry 3 \
+            "$DOWNLOAD_URL" \
+            -o output/downloaded-file
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "download-${{ github.run_number }}"
+          name: "Download ${{ github.run_number }}"
+          files: output/downloaded-file
+          generate_release_notes: true
